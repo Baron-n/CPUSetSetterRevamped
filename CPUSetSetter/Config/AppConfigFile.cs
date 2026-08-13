@@ -266,7 +266,7 @@ namespace CPUSetSetter.Config
                 LogicalProcessorMask mask = config.LogicalProcessorMasks.Single(mask => string.Equals(mask.Name, jsonRule.LogicalProcessorMaskName, StringComparison.OrdinalIgnoreCase));
                 ProcessPriorityClass? priorityClass = jsonRule.PriorityClass is null
                     ? null
-                    : Enum.Parse<ProcessPriorityClass>(jsonRule.PriorityClass);
+                    : ParsePriorityClass(jsonRule.PriorityClass, jsonRule.ProgramPath);
                 config.ProgramRules.Add(new(jsonRule.ProgramPath, mask, jsonRule.AutoReapply, true, priorityClass));
             }
 
@@ -326,7 +326,7 @@ namespace CPUSetSetter.Config
                 LogicalProcessorMask mask = logicalProcessorMasks.Single(mask => mask.Name == jsonProgramRule.LogicalProcessorMaskName);
                 ProcessPriorityClass? priorityClass = jsonProgramRule.PriorityClass is null
                     ? null
-                    : Enum.Parse<ProcessPriorityClass>(jsonProgramRule.PriorityClass);
+                    : ParsePriorityClass(jsonProgramRule.PriorityClass, jsonProgramRule.ProgramPath);
                 return new ProgramRule(jsonProgramRule.ProgramPath, mask, jsonProgramRule.AutoReapply, true, priorityClass);
             }).ToList();
 
@@ -500,6 +500,20 @@ namespace CPUSetSetter.Config
                 RuleGlob = ruleGlob;
                 LogicalProcessorMaskName = logicalProcessorMaskName;
             }
+        }
+
+        /// <summary>
+        /// Parse a stored priority class, downgrading the no-longer-allowed RealTime to High with a log warning
+        /// </summary>
+        private static ProcessPriorityClass ParsePriorityClass(string value, string programPath)
+        {
+            ProcessPriorityClass priorityClass = Enum.Parse<ProcessPriorityClass>(value);
+            if (priorityClass == ProcessPriorityClass.RealTime)
+            {
+                WindowLogger.Write($"WARNING: Rule for '{programPath}' used the RealTime priority class, which is no longer allowed; it was downgraded to High.");
+                return ProcessPriorityClass.High;
+            }
+            return priorityClass;
         }
     }
 }

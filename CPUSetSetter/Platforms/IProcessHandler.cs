@@ -41,8 +41,8 @@ namespace CPUSetSetter.Platforms
         LogicalProcessorMask? GetCurrentMask();
 
         /// <summary>
-        /// Set the priority class of the process. Pass null to leave it untouched
+        /// Set the priority class of the process. Pass null to leave it untouched. <paramref name="source"/> describes who requested the change (for logging)
         /// </summary>
-        bool ApplyPriority(ProcessPriorityClass? priorityClass);
+        bool ApplyPriority(ProcessPriorityClass? priorityClass, string source = "manual");
     }
 }

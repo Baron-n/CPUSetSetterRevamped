@@ -542,35 +542,79 @@ namespace CPUSetSetter.Platforms.Windows
             return string.Join(",", parts);
         }
 
-        public bool ApplyPriority(ProcessPriorityClass? priorityClass)
+        public bool ApplyPriority(ProcessPriorityClass? priorityClass, string source = "manual")
         {
             if (priorityClass is null)
                 return true;
+
+            ProcessPriorityClass requestedPriority = priorityClass.Value;
+
+            if (requestedPriority == ProcessPriorityClass.RealTime)
+            {
+                WindowLogger.Write($"WARNING: RealTime priority is not allowed and was not applied to '{_executableName}' (source: {source}).");
+                return false;
+            }
 
             if (!AquireSetInfoHandle(out SafeProcessHandle setInfoHandle))
                 return false;
 
             // Realtime and High priority require SeIncreaseBasePriorityPrivilege
-            if (priorityClass is ProcessPriorityClass.RealTime or ProcessPriorityClass.High)
+            if (requestedPriority is ProcessPriorityClass.RealTime or ProcessPriorityClass.High)
                 NativeMethods.EnableIncreaseBasePriorityPrivilege();
 
-            uint priorityClassFlag = priorityClass switch
+            uint priorityClassFlag = requestedPriority switch
             {
                 ProcessPriorityClass.Idle => NativeMethods.IDLE_PRIORITY_CLASS,
                 ProcessPriorityClass.BelowNormal => NativeMethods.BELOW_NORMAL_PRIORITY_CLASS,
                 ProcessPriorityClass.Normal => NativeMethods.NORMAL_PRIORITY_CLASS,
                 ProcessPriorityClass.AboveNormal => NativeMethods.ABOVE_NORMAL_PRIORITY_CLASS,
                 ProcessPriorityClass.High => NativeMethods.HIGH_PRIORITY_CLASS,
-                ProcessPriorityClass.RealTime => NativeMethods.REALTIME_PRIORITY_CLASS,
                 _ => NativeMethods.NORMAL_PRIORITY_CLASS,
             };
 
             bool success = NativeMethods.SetPriorityClass(setInfoHandle, priorityClassFlag);
             if (success)
-                WindowLogger.Write($"Set priority of '{_executableName}' to {priorityClass}");
+            {
+                WindowLogger.Write($"Set priority of '{_executableName}' to {requestedPriority} (source: {source})");
+                VerifyAppliedPriority(requestedPriority);
+            }
             else
+            {
                 WindowLogger.Write($"ERROR: Could not set priority of '{_executableName}': {new Win32Exception(Marshal.GetLastWin32Error()).Message}");
+            }
             return success;
+        }
+
+        /// <summary>
+        /// Read back the effective priority class and warn when it does not match the requested one
+        /// </summary>
+        private void VerifyAppliedPriority(ProcessPriorityClass requested)
+        {
+            // GetPriorityClass needs a QUERY handle; the SET handle is not enough
+            using SafeProcessHandle queryHandle = NativeMethods.OpenProcess(ProcessAccessFlags.PROCESS_QUERY_LIMITED_INFORMATION, false, _pid);
+            if (queryHandle.IsInvalid)
+                return;
+
+            uint effectiveFlag = NativeMethods.GetPriorityClass(queryHandle);
+            if (effectiveFlag == 0)
+            {
+                WindowLogger.Write($"WARNING: Could not verify the priority of '{_executableName}': {new Win32Exception(Marshal.GetLastWin32Error()).Message}");
+                return;
+            }
+
+            ProcessPriorityClass? effective = effectiveFlag switch
+            {
+                NativeMethods.IDLE_PRIORITY_CLASS => ProcessPriorityClass.Idle,
+                NativeMethods.BELOW_NORMAL_PRIORITY_CLASS => ProcessPriorityClass.BelowNormal,
+                NativeMethods.NORMAL_PRIORITY_CLASS => ProcessPriorityClass.Normal,
+                NativeMethods.ABOVE_NORMAL_PRIORITY_CLASS => ProcessPriorityClass.AboveNormal,
+                NativeMethods.HIGH_PRIORITY_CLASS => ProcessPriorityClass.High,
+                NativeMethods.REALTIME_PRIORITY_CLASS => ProcessPriorityClass.RealTime,
+                _ => null,
+            };
+
+            if (effective != requested)
+                WindowLogger.Write($"WARNING: Priority of '{_executableName}' reads back as {effective?.ToString() ?? "unknown"} instead of {requested}; the process may have rejected the change.");
         }
 
         private bool AquireSetLimitedInfoHandle(out SafeProcessHandle setLimitedInfoHandle)

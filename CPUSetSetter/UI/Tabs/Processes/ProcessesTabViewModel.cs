@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CPUSetSetter.Config.Models;
 using CPUSetSetter.Platforms;
+using CPUSetSetter.UI;
 using CPUSetSetter.Util;
 using System.ComponentModel;
 using System.Windows;
@@ -240,25 +241,31 @@ namespace CPUSetSetter.UI.Tabs.Processes
                         }
                     }
 
-                    // Current + average CPU usage run every second - they are a single cheap OS query per row
-                    foreach (ProcessListEntryViewModel pEntry in RunningProcesses)
+                    // Refresh-throttle: only spend the per-second OS queries keeping the live numbers
+                    // fresh while the Processes page is the active section. The list itself stays in
+                    // sync on every tab, because it is driven by the process start/stop events.
+                    if (MainWindow.ActiveSectionTag == "Processes")
                     {
-                        pEntry.UpdateCpuUsage();
-                    }
-
-                    // Restriction info/chips are read back from the OS with multiple queries per row, so
-                    // refresh them on a slower cadence (every 3rd tick) to keep the UI thread responsive
-                    if (tick % 3 == 0)
-                    {
+                        // Current + average CPU usage run every second - they are a single cheap OS query per row
                         foreach (ProcessListEntryViewModel pEntry in RunningProcesses)
                         {
-                            pEntry.UpdateRestrictionInfo();
+                            pEntry.UpdateCpuUsage();
                         }
-                    }
 
-                    // Only the selected process has its per-core usage sampled, as it is the only one
-                    // shown in the row details
-                    SelectedProcess?.UpdatePerCoreUsage();
+                        // Restriction info/chips are read back from the OS with multiple queries per row, so
+                        // refresh them on a slower cadence (every 3rd tick) to keep the UI thread responsive
+                        if (tick % 3 == 0)
+                        {
+                            foreach (ProcessListEntryViewModel pEntry in RunningProcesses)
+                            {
+                                pEntry.UpdateRestrictionInfo();
+                            }
+                        }
+
+                        // Only the selected process has its per-core usage sampled, as it is the only one
+                        // shown in the row details
+                        SelectedProcess?.UpdatePerCoreUsage();
+                    }
                 });
 
                 tick++;

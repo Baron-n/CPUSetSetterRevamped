@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CPUSetSetter.Config.Models;
+using CPUSetSetter.UI;
 using CPUSetSetter.UI.Tabs.Processes;
 using System.Diagnostics;
 using System.Net.Http;
@@ -23,6 +24,11 @@ namespace CPUSetSetter.Util
 
         [ObservableProperty]
         private string _versionCheckState = "Version check not ran yet";
+
+        /// <summary>
+        /// The tag (e.g. "v5.0.0") of the newest release, when one is newer than the running build
+        /// </summary>
+        public string? LatestVersionTag { get; private set; }
 
         public Version? AppVersion { get; } = Assembly.GetEntryAssembly()?.GetName().Version;
 
@@ -73,19 +79,8 @@ namespace CPUSetSetter.Util
             {
                 App.Current.Dispatcher.InvokeAsync(() =>
                 {
-                    MessageBoxResult result = MessageBox.Show(
-                        "A new version of CPU Set Setter Revamped is available!\n" +
-                        "Would you like to open the Release page now?\n" +
-                        "(Sorry, self-updaters are hard)\n\n" +
-                        "(This popup can be disabled in the Settings tab)",
-                        "New CPU Set Setter Revamped update available",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Information);
-
-                    if (result == MessageBoxResult.Yes)
-                    {
-                        OpenLatestReleasePage();
-                    }
+                    if (App.Current.MainWindow is MainWindow mainWindow)
+                        mainWindow.ShowUpdateAvailable(LatestVersionTag ?? "a newer version");
                 });
             }
         }
@@ -103,6 +98,7 @@ namespace CPUSetSetter.Util
                         Version latestVersion = new(latestReleaseTag[1..]);
                         if (latestVersion > AppVersion!)
                         {
+                            LatestVersionTag = latestReleaseTag;
                             NewVersionAvailable = true;
                             VersionCheckState = $"A new version is available! ({latestReleaseTag})";
                             return;

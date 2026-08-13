@@ -1,5 +1,6 @@
 ﻿using CPUSetSetter.Platforms;
 using CPUSetSetter.UI.Tabs.Processes;
+using CPUSetSetter.Util;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -7,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Wpf.Ui.Controls;
 
@@ -16,6 +18,14 @@ namespace CPUSetSetter.UI
     public partial class MainWindow : FluentWindow
     {
         private bool _listIsPaused = false;
+
+        /// <summary>
+        /// The tag of the section currently shown in the content area, so background loops
+        /// (CPU usage, restriction reads) can skip work that is only needed by the Processes page
+        /// </summary>
+        public static string ActiveSectionTag { get; set; } = "Processes";
+
+        private const double OverlayFadeSeconds = 0.16;
 
         public string StatusText => $"Ready · {CpuInfo.LogicalProcessorCount} Cores Detected";
 
@@ -66,6 +76,97 @@ namespace CPUSetSetter.UI
             MasksPage.Visibility = tag == "Masks" ? Visibility.Visible : Visibility.Collapsed;
             RulesPage.Visibility = tag == "Rules" ? Visibility.Visible : Visibility.Collapsed;
             SettingsPage.Visibility = tag == "Settings" ? Visibility.Visible : Visibility.Collapsed;
+
+            ActiveSectionTag = tag;
+            AnimatePageEntrance();
+        }
+
+        /// <summary>
+        /// Fade (and very slightly scale) the freshly shown page in, so switching sections feels animated
+        /// </summary>
+        private void AnimatePageEntrance()
+        {
+            var page = ActiveSectionTag switch
+            {
+                "Benchmark" => (UIElement)BenchmarkPage,
+                "Masks" => MasksPage,
+                "Rules" => RulesPage,
+                "Settings" => SettingsPage,
+                _ => ProcessesPage,
+            };
+
+            var fade = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(OverlayFadeSeconds))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            };
+            page.BeginAnimation(UIElement.OpacityProperty, fade);
+        }
+
+        // ============ Overlay helpers ============
+
+        /// <summary>
+        /// Show a full-window modal overlay with a spinning ring and a message
+        /// </summary>
+        public void ShowBusyOverlay(string message)
+        {
+            BusyText.Text = message;
+            ShowOverlay(BusyOverlay);
+        }
+
+        /// <summary>
+        /// Hide the busy overlay (fades out)
+        /// </summary>
+        public void HideBusyOverlay() => HideOverlay(BusyOverlay);
+
+        /// <summary>
+        /// Show the "a new version is available" dialog overlay
+        /// </summary>
+        public void ShowUpdateAvailable(string latestVersionTag)
+        {
+            UpdateMessageText.Text =
+                $"A new version of CPU Set Setter Revamped is available!\n" +
+                $"Current: {VersionChecker.Instance.VersionString} · New: {latestVersionTag}\n\n" +
+                "Open the Release page to download it?\n" +
+                "(This popup can be disabled in the Settings tab)";
+            ShowOverlay(UpdateOverlay);
+        }
+
+        private void ShowOverlay(Grid overlay)
+        {
+            overlay.Visibility = Visibility.Visible;
+            overlay.IsHitTestVisible = true;
+            overlay.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromSeconds(OverlayFadeSeconds)));
+
+            if (overlay == BusyOverlay)
+            {
+                BusyCardScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+                    new DoubleAnimation(0.96, 1, TimeSpan.FromSeconds(OverlayFadeSeconds)));
+                BusyCardScale.BeginAnimation(ScaleTransform.ScaleYProperty,
+                    new DoubleAnimation(0.96, 1, TimeSpan.FromSeconds(OverlayFadeSeconds)));
+            }
+        }
+
+        private void HideOverlay(Grid overlay)
+        {
+            var fade = new DoubleAnimation(overlay.Opacity, 0, TimeSpan.FromSeconds(OverlayFadeSeconds));
+            fade.Completed += (_, _) =>
+            {
+                overlay.Visibility = Visibility.Collapsed;
+                overlay.IsHitTestVisible = false;
+            };
+            overlay.BeginAnimation(UIElement.OpacityProperty, fade);
+        }
+
+        private void UpdateOpenButton_Click(object sender, RoutedEventArgs e)
+        {
+            HideOverlay(UpdateOverlay);
+            VersionChecker.OpenLatestReleasePage();
+        }
+
+        private void UpdateLaterButton_Click(object sender, RoutedEventArgs e)
+        {
+            HideOverlay(UpdateOverlay);
         }
 
         private void CorrectMaximizedOvershoot()

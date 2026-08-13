@@ -42,7 +42,6 @@ namespace CPUSetSetter.Config.Models
             ProcessPriorityClass.Normal,
             ProcessPriorityClass.AboveNormal,
             ProcessPriorityClass.High,
-            ProcessPriorityClass.RealTime,
         ];
 
         public ProgramRule(string programPath, LogicalProcessorMask mask, bool autoReapply, bool skipSetup,
@@ -78,7 +77,7 @@ namespace CPUSetSetter.Config.Models
 
         private void ApplyPriorityToProcess(ProcessListEntryViewModel process)
         {
-            process.ApplyPriority(PriorityClass);
+            process.ApplyPriority(PriorityClass, "rule");
         }
 
         private void ApplyPriorityToAllRunningProcesses()
@@ -137,7 +136,7 @@ namespace CPUSetSetter.Config.Models
                     if (!process.SetMask(newMask, false))
                         allSuccess = false;
                     // Apply priority immediately alongside the mask
-                    process.ApplyPriority(PriorityClass);
+                    process.ApplyPriority(PriorityClass, "rule");
                 }
 
                 // When requested, this is a NoMask, AutoReapply is off, and there is no matching RuleTemplate, remove this ProgramRule
@@ -218,6 +217,13 @@ namespace CPUSetSetter.Config.Models
 
         partial void OnPriorityClassChanged(ProcessPriorityClass? value)
         {
+            if (value == ProcessPriorityClass.RealTime)
+            {
+                WindowLogger.Write("WARNING: RealTime priority is not allowed and was not applied to rule '" + ProgramPath + "'.");
+                _priorityClass = null;
+                OnPropertyChanged(nameof(PriorityClass));
+                return;
+            }
             ApplyPriorityToAllRunningProcesses();
         }
 

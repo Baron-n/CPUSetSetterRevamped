@@ -184,9 +184,9 @@ namespace CPUSetSetter.UI.Tabs.Processes
         /// <summary>
         /// Apply a priority class to this process. Null leaves it untouched
         /// </summary>
-        public void ApplyPriority(ProcessPriorityClass? priorityClass)
+        public void ApplyPriority(ProcessPriorityClass? priorityClass, string source = "manual")
         {
-            _processHandler.ApplyPriority(priorityClass);
+            _processHandler.ApplyPriority(priorityClass, source);
         }
 
         public bool SetMask(LogicalProcessorMask newMask, bool updateRule)

@@ -93,6 +93,9 @@ namespace CPUSetSetter.Platforms
         [return: MarshalAs(UnmanagedType.Bool)]
         public static partial bool SetPriorityClass(SafeProcessHandle hProcess, uint dwPriorityClass);
 
+        [LibraryImport("kernel32.dll", SetLastError = true)]
+        public static partial uint GetPriorityClass(SafeProcessHandle hProcess);
+
         [LibraryImport("advapi32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static partial bool OpenProcessToken(IntPtr ProcessHandle, uint DesiredAccess, out IntPtr TokenHandle);

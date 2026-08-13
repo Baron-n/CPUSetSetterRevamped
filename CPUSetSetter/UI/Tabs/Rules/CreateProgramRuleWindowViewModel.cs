@@ -4,6 +4,7 @@ using CPUSetSetter.Config.Models;
 using CPUSetSetter.Util;
 using Microsoft.Win32;
 using System.Diagnostics;
+using System.Windows;
 
 
 namespace CPUSetSetter.UI.Tabs.Rules
@@ -21,6 +22,8 @@ namespace CPUSetSetter.UI.Tabs.Rules
 
         [ObservableProperty]
         private ProcessPriorityClass? _selectedPriorityClass;
+
+        private ProcessPriorityClass? _previouslySelectedPriorityClass;
 
         public bool CanCreate => RulePath.Length > 0 && !AppConfig.Instance.ProgramRules.Any(existingRule => RuleHelpers.PathsEqual(existingRule.ProgramPath, RulePath));
 
@@ -50,6 +53,25 @@ namespace CPUSetSetter.UI.Tabs.Rules
         public CreateProgramRuleWindowViewModel(Action closeWindow)
         {
             CloseWindow = closeWindow;
+        }
+
+        partial void OnSelectedPriorityClassChanged(ProcessPriorityClass? value)
+        {
+            if (value == ProcessPriorityClass.High)
+            {
+                MessageBoxResult result = MessageBox.Show(
+                    "High priority can starve critical system processes and make the program unresponsive to other applications.\n\nApply High priority anyway?",
+                    "Priority warning",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+                if (result != MessageBoxResult.Yes)
+                {
+                    _selectedPriorityClass = _previouslySelectedPriorityClass;
+                    OnPropertyChanged(nameof(SelectedPriorityClass));
+                    return;
+                }
+            }
+            _previouslySelectedPriorityClass = value;
         }
     }
 }
