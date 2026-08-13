@@ -18,29 +18,39 @@
     </Grid.Resources>
 
     <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
         <RowDefinition Height="1.5*" MinHeight="105"/>
-        <RowDefinition Height="2"/>
+        <RowDefinition Height="8"/>
         <RowDefinition Height="*" MinHeight="80"/>
         <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
+    <!--Page header-->
+    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+        <TextBlock Text="Rules" Style="{StaticResource PageTitleText}"/>
+        <TextBlock Text="Automatic core-mask and priority management"
+                   Style="{StaticResource PageSubtitleText}"
+                   Margin="0,2,0,0"/>
+    </StackPanel>
+
     <!--Program Rules-->
-    <Grid Grid.Row="0" Margin="0,0,0,5">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="25"/>
-        </Grid.RowDefinitions>
-        
-        <DataGrid Grid.Row="0" Margin="0,0,0,10"
-                  ItemsSource="{Binding ProgramRules, Source={x:Static config:AppConfig.Instance}}"
-                  AutoGenerateColumns="False"
-                  RowHeight="24"
-                  HeadersVisibility="Column"
-                  VerticalScrollBarVisibility="Visible"
-                  CanUserReorderColumns="False"
-                  CanUserDeleteRows="False"
-                  CanUserAddRows="False"
-                  CanUserResizeRows="False">
+    <Border Grid.Row="1" Style="{StaticResource Card}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <DataGrid Grid.Row="0" Margin="0,0,0,10"
+                      ItemsSource="{Binding ProgramRules, Source={x:Static config:AppConfig.Instance}}"
+                      AutoGenerateColumns="False"
+                      RowHeight="24"
+                      HeadersVisibility="Column"
+                      VerticalScrollBarVisibility="Visible"
+                      CanUserReorderColumns="False"
+                      CanUserDeleteRows="False"
+                      CanUserAddRows="False"
+                      CanUserResizeRows="False">
 
             <DataGrid.Columns>
                 <!--Path column-->
@@ -52,7 +62,7 @@
                 <!--Core Mask column-->
                 <DataGridTemplateColumn Header="Core Mask"
                                         IsReadOnly="True"
-                                        Width="120"
+                                        Width="180"
                                         SortMemberPath="Mask.Name">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -85,7 +95,7 @@
                 <!--Priority column-->
                 <DataGridTemplateColumn Header="Priority"
                                         IsReadOnly="True"
-                                        Width="110"
+                                        Width="150"
                                         SortMemberPath="PriorityClass">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -213,16 +223,17 @@
             <TextBlock Grid.Column="4"
                        VerticalAlignment="Center"
                        Text="Show only Rules deviating from Templates"/>
+            </Grid>
         </Grid>
-    </Grid>
+    </Border>
 
-    <GridSplitter Grid.Row="1"
+    <GridSplitter Grid.Row="2"
                   HorizontalAlignment="Stretch"
                   ResizeDirection="Rows"/>
 
     <!--Rule Templates-->
-    <DataGrid Grid.Row="2" Margin="0,5,0,10"
-              ItemsSource="{Binding RuleTemplates, Source={x:Static config:AppConfig.Instance}}"
+    <Border Grid.Row="3" Style="{StaticResource Card}">
+        <DataGrid ItemsSource="{Binding RuleTemplates, Source={x:Static config:AppConfig.Instance}}"
               AutoGenerateColumns="False"
               RowHeight="24"
               HeadersVisibility="Column"
@@ -309,9 +320,10 @@
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
         </DataGrid.Columns>
-    </DataGrid>
+        </DataGrid>
+    </Border>
 
-    <Grid Grid.Row="3">
+    <Grid Grid.Row="4">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="95"/>
             <ColumnDefinition Width="*"/>

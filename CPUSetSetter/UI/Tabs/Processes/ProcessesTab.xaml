@@ -13,6 +13,7 @@
 
     <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
         <RowDefinition Height="*" MinHeight="80"/>
         <RowDefinition Height="2"/>
         <RowDefinition Height="142" MinHeight="80" MaxHeight="350"/>
@@ -33,8 +34,16 @@
         </Style>
     </Grid.Resources>
 
+    <!--Page header-->
+    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+        <TextBlock Text="Processes" Style="{StaticResource PageTitleText}"/>
+        <TextBlock Text="Apply a Core Mask, Affinity or priority to any running process"
+                   Style="{StaticResource PageSubtitleText}"
+                   Margin="0,2,0,0"/>
+    </StackPanel>
+
     <!--Toolbar-->
-    <Border Grid.Row="0" Padding="6,8,6,4">
+    <Border Grid.Row="1" Padding="6,8,6,4">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -123,8 +132,8 @@
     </Border>
 
     <!--Process list-->
-    <DataGrid Grid.Row="1"
-              Margin="0,0,0,8"
+    <Border Grid.Row="2" Style="{StaticResource Card}" Padding="6,8" Margin="0,0,0,8">
+    <DataGrid
               ItemsSource="{Binding RunningProcesses}"
               AutoGenerateColumns="False"
               RowHeight="34"
@@ -371,7 +380,7 @@
 
             <!--Core mask column-->
             <DataGridTemplateColumn Header="Core Mask"
-                                    Width="120"
+                                    Width="180"
                                     SortMemberPath="Mask.DisplayName"
                                     ui:DataGridExtensions.SortDesc="True">
                 <DataGridTemplateColumn.CellTemplate>
@@ -389,23 +398,26 @@
             </DataGridTemplateColumn>
         </DataGrid.Columns>
     </DataGrid>
+    </Border>
 
-    <GridSplitter Grid.Row="2"
+    <GridSplitter Grid.Row="3"
                   HorizontalAlignment="Stretch"
                   ResizeDirection="Rows"/>
 
     <!--Core Usage and Log, side by side like the original CPU Set Setter: Core Usage fixed at 250, Log takes the rest-->
-    <Grid Grid.Row="3">
+    <Grid Grid.Row="4">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="250"/>
             <ColumnDefinition Width="*" MinWidth="120"/>
         </Grid.ColumnDefinitions>
 
         <!-- Core Usage -->
-        <coreuse:CoreUsageControl Grid.Column="0" Margin="0,0,2,0"/>
+        <Border Grid.Column="0" Style="{StaticResource Card}" Padding="10,8" Margin="0,0,4,0">
+            <coreuse:CoreUsageControl/>
+        </Border>
 
         <!--Log-->
-        <GroupBox Grid.Column="1" Header="Log" Margin="2,0,0,0">
+        <GroupBox Grid.Column="1" Header="Log" Margin="4,0,0,0">
             <RichTextBox x:Name="logBox"
                          IsReadOnly="True"
                          BorderThickness="0"

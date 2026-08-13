@@ -1,88 +1,109 @@
-﻿<StackPanel x:Class="CPUSetSetter.UI.Tabs.Settings.SettingsTab"
-            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-            xmlns:local="clr-namespace:CPUSetSetter.UI.Tabs.Settings"
-            xmlns:config="clr-namespace:CPUSetSetter.Config.Models"
-            xmlns:themes="clr-namespace:CPUSetSetter.Themes"
-            xmlns:util="clr-namespace:CPUSetSetter.Util"
-            d:DataContext="{d:DesignInstance Type=local:SettingsTabViewModel}"
-            mc:Ignorable="d"
-            Margin="20"
-            Orientation="Vertical">
+﻿<Grid x:Class="CPUSetSetter.UI.Tabs.Settings.SettingsTab"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:CPUSetSetter.UI.Tabs.Settings"
+      xmlns:config="clr-namespace:CPUSetSetter.Config.Models"
+      xmlns:themes="clr-namespace:CPUSetSetter.Themes"
+      xmlns:util="clr-namespace:CPUSetSetter.Util"
+      d:DataContext="{d:DesignInstance Type=local:SettingsTabViewModel}"
+      mc:Ignorable="d"
+      Margin="20">
 
-    <BulletDecorator Margin="0,0,0,4">
-        <BulletDecorator.Bullet>
-            <CheckBox IsChecked="{Binding MuteHotkeySound, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-        </BulletDecorator.Bullet>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
 
-        <TextBlock Text="Mute hotkey sound"/>
-    </BulletDecorator>
+    <!--Page header-->
+    <StackPanel Grid.Row="0" Margin="0,0,0,16">
+        <TextBlock Text="Settings" Style="{StaticResource PageTitleText}"/>
+        <TextBlock Text="Application preferences, theme and configuration"
+                   Style="{StaticResource PageSubtitleText}"
+                   Margin="0,2,0,0"/>
+    </StackPanel>
 
-    <BulletDecorator Margin="0,0,0,4">
-        <BulletDecorator.Bullet>
-            <CheckBox IsChecked="{Binding StartMinimized, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-        </BulletDecorator.Bullet>
+    <!--General settings card-->
+    <Border Grid.Row="1" Style="{StaticResource Card}" HorizontalAlignment="Left" MinWidth="430">
+        <StackPanel Orientation="Vertical">
+            <BulletDecorator Margin="0,0,0,4">
+                <BulletDecorator.Bullet>
+                    <CheckBox IsChecked="{Binding MuteHotkeySound, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </BulletDecorator.Bullet>
 
-        <TextBlock Text="Start minimized in tray"/>
-    </BulletDecorator>
+                <TextBlock Text="Mute hotkey sound"/>
+            </BulletDecorator>
 
-    <BulletDecorator Margin="0,0,0,4">
-        <BulletDecorator.Bullet>
-            <CheckBox IsChecked="{Binding DisableWelcomeMessage, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-        </BulletDecorator.Bullet>
+            <BulletDecorator Margin="0,0,0,4">
+                <BulletDecorator.Bullet>
+                    <CheckBox IsChecked="{Binding StartMinimized, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </BulletDecorator.Bullet>
 
-        <TextBlock Text="Disable welcome message"/>
-    </BulletDecorator>
+                <TextBlock Text="Start minimized in tray"/>
+            </BulletDecorator>
 
-    <BulletDecorator Margin="0,0,0,4">
-        <BulletDecorator.Bullet>
-            <CheckBox IsChecked="{Binding AutoStartEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-        </BulletDecorator.Bullet>
+            <BulletDecorator Margin="0,0,0,4">
+                <BulletDecorator.Bullet>
+                    <CheckBox IsChecked="{Binding DisableWelcomeMessage, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </BulletDecorator.Bullet>
 
-        <TextBlock Text="Start with Windows"/>
-    </BulletDecorator>
+                <TextBlock Text="Disable welcome message"/>
+            </BulletDecorator>
 
-    <BulletDecorator Margin="0,0,0,4"
-                     ToolTip="Clear the Masks on any running process when closing CPU Set Setter Revamped through the tray icon">
-        <BulletDecorator.Bullet>
-            <CheckBox IsChecked="{Binding ClearMasksOnClose, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-        </BulletDecorator.Bullet>
+            <BulletDecorator Margin="0,0,0,4">
+                <BulletDecorator.Bullet>
+                    <CheckBox IsChecked="{Binding AutoStartEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </BulletDecorator.Bullet>
 
-        <TextBlock Text="Clear Masks on close"/>
-    </BulletDecorator>
+                <TextBlock Text="Start with Windows"/>
+            </BulletDecorator>
 
-    <BulletDecorator Margin="0,0,0,4">
-        <BulletDecorator.Bullet>
-            <CheckBox IsChecked="{Binding ShowGameModePopup, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-        </BulletDecorator.Bullet>
+            <BulletDecorator Margin="0,0,0,4"
+                             ToolTip="Clear the Masks on any running process when closing CPU Set Setter Revamped through the tray icon">
+                <BulletDecorator.Bullet>
+                    <CheckBox IsChecked="{Binding ClearMasksOnClose, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </BulletDecorator.Bullet>
 
-        <TextBlock Text="Show warning popup when Windows Game Mode is enabled"/>
-    </BulletDecorator>
+                <TextBlock Text="Clear Masks on close"/>
+            </BulletDecorator>
 
-    <BulletDecorator Margin="0,0,0,4">
-        <BulletDecorator.Bullet>
-            <CheckBox IsChecked="{Binding ShowUpdatePopup, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-        </BulletDecorator.Bullet>
+            <BulletDecorator Margin="0,0,0,4">
+                <BulletDecorator.Bullet>
+                    <CheckBox IsChecked="{Binding ShowGameModePopup, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </BulletDecorator.Bullet>
 
-        <TextBlock Text="Show popup when a new version is available"/>
-    </BulletDecorator>
+                <TextBlock Text="Show warning popup when Windows Game Mode is enabled"/>
+            </BulletDecorator>
 
-    <BulletDecorator Margin="0,2,0,4" Height="24">
-        <BulletDecorator.Bullet>
-            <TextBlock Text="Theme:"/>
-        </BulletDecorator.Bullet>
+            <BulletDecorator Margin="0,0,0,4">
+                <BulletDecorator.Bullet>
+                    <CheckBox IsChecked="{Binding ShowUpdatePopup, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </BulletDecorator.Bullet>
 
-        <ComboBox Margin="5,0,0,0"
-                  Width="80"
-                  HorizontalAlignment="Left"
-                  ItemsSource="{Binding AvailableThemes}"
-                  SelectedValue="{Binding UiTheme, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-    </BulletDecorator>
+                <TextBlock Text="Show popup when a new version is available"/>
+            </BulletDecorator>
 
-    <GroupBox Margin="0,20,0,0"
-              Width="250"
+            <BulletDecorator Margin="0,2,0,0" Height="24">
+                <BulletDecorator.Bullet>
+                    <TextBlock Text="Theme:"/>
+                </BulletDecorator.Bullet>
+
+                <ComboBox Margin="5,0,0,0"
+                          Width="150"
+                          HorizontalAlignment="Left"
+                          ItemsSource="{Binding AvailableThemes}"
+                          SelectedValue="{Binding UiTheme, Source={x:Static config:AppConfig.Instance}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            </BulletDecorator>
+        </StackPanel>
+    </Border>
+
+    <!--Config card-->
+    <GroupBox Grid.Row="2"
+              Margin="0,16,0,0"
+              Width="350"
               HorizontalAlignment="Left"
               Header="Config">
         <StackPanel Margin="5">
@@ -101,8 +122,10 @@
         </StackPanel>
     </GroupBox>
 
-    <GroupBox Margin="0,20,0,0"
-              Width="250"
+    <!--About card-->
+    <GroupBox Grid.Row="3"
+              Margin="0,16,0,0"
+              Width="350"
               HorizontalAlignment="Left"
               Header="About">
         <Grid Margin="5">
@@ -146,4 +169,4 @@
         </Grid>
     </GroupBox>
 
-</StackPanel>
+</Grid>

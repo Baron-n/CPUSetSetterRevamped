@@ -3,15 +3,17 @@ using CPUSetSetter.UI.Tabs.Processes;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Wpf.Ui.Controls;
 
 
 namespace CPUSetSetter.UI
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow : FluentWindow
     {
         private bool _listIsPaused = false;
 
@@ -20,6 +22,9 @@ namespace CPUSetSetter.UI
         public MainWindow()
         {
             InitializeComponent();
+
+            // Set the title-bar status pill text directly (the RelativeSource binding is unreliable inside the fluent TitleBar template)
+            StatusPillText.Text = StatusText;
 
             // Correct the WindowChrome maximized-window overshoot: when maximized, WPF sizes the window
             // larger than the monitor's work area by the resize border, so its content extends past the
@@ -31,6 +36,36 @@ namespace CPUSetSetter.UI
             PreviewKeyUp += (_, e) => KeyReleased(e);
 
             Deactivated += (_, _) => ResumeListUpdates();
+
+            // Select the Processes page by default
+            ApplySectionVisibility("Processes");
+        }
+
+        private void NavMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not NavigationViewItem item || item.Tag is not string tag)
+                return;
+
+            SetActiveNavItem(tag);
+            ApplySectionVisibility(tag);
+        }
+
+        private void SetActiveNavItem(string tag)
+        {
+            foreach (var navItem in MainNav.MenuItems.OfType<NavigationViewItem>()
+                         .Concat(MainNav.FooterMenuItems.OfType<NavigationViewItem>()))
+            {
+                navItem.IsActive = navItem.Tag as string == tag;
+            }
+        }
+
+        private void ApplySectionVisibility(string tag)
+        {
+            ProcessesPage.Visibility = tag == "Processes" ? Visibility.Visible : Visibility.Collapsed;
+            BenchmarkPage.Visibility = tag == "Benchmark" ? Visibility.Visible : Visibility.Collapsed;
+            MasksPage.Visibility = tag == "Masks" ? Visibility.Visible : Visibility.Collapsed;
+            RulesPage.Visibility = tag == "Rules" ? Visibility.Visible : Visibility.Collapsed;
+            SettingsPage.Visibility = tag == "Settings" ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void CorrectMaximizedOvershoot()
@@ -133,26 +168,12 @@ namespace CPUSetSetter.UI
         }
 
         /// <summary>
-        /// Switch to the Benchmark tab, refreshing its target list so it is never stale
+        /// Switch to the Benchmark page, refreshing its target list so it is never stale
         /// </summary>
         public void SelectBenchmarkTab()
         {
-            BenchmarkTabItem.IsSelected = true;
-        }
-
-        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState.Minimized;
-        }
-
-        private void MaximizeButton_Click(object sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-        }
-
-        private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
+            SetActiveNavItem("Benchmark");
+            ApplySectionVisibility("Benchmark");
         }
     }
 }

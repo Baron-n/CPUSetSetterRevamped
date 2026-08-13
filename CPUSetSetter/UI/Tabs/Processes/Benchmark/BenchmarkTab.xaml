@@ -12,6 +12,7 @@
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
         <RowDefinition Height="*" MinHeight="120"/>
         <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
@@ -44,8 +45,16 @@
         </Style>
     </Grid.Resources>
 
+    <!--Page header-->
+    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+        <TextBlock Text="Benchmark" Style="{StaticResource PageTitleText}"/>
+        <TextBlock Text="Compare how your Core Masks affect a target process"
+                   Style="{StaticResource PageSubtitleText}"
+                   Margin="0,2,0,0"/>
+    </StackPanel>
+
     <!--Target process-->
-    <GroupBox Grid.Row="0" Header="Target process">
+    <GroupBox Grid.Row="1" Header="Target process">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -98,7 +107,7 @@
     </GroupBox>
 
     <!--Duration-->
-    <Grid Grid.Row="1" Margin="5,8,5,0">
+    <Grid Grid.Row="2" Margin="5,8,5,0">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
@@ -115,7 +124,7 @@
     </Grid>
 
     <!--Candidate masks-->
-    <GroupBox Grid.Row="2" Header="Masks to test">
+    <GroupBox Grid.Row="3" Header="Masks to test">
         <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Candidates}">
                 <ItemsControl.ItemTemplate>
@@ -130,7 +139,7 @@
     </GroupBox>
 
     <!--Status / progress-->
-    <Grid Grid.Row="3" Margin="5,8,5,0">
+    <Grid Grid.Row="4" Margin="5,8,5,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -148,7 +157,7 @@
     </Grid>
 
     <!--Results table-->
-    <GroupBox Grid.Row="4" Margin="5,8,5,5" Header="Results">
+    <GroupBox Grid.Row="5" Margin="5,8,5,5" Header="Results">
         <DataGrid ItemsSource="{Binding ResultsView}"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
@@ -187,7 +196,7 @@
     </GroupBox>
 
     <!--Hint + buttons-->
-    <Grid Grid.Row="5" Margin="5,0,5,0">
+    <Grid Grid.Row="6" Margin="5,0,5,0">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
